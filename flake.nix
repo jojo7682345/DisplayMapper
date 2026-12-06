@@ -25,12 +25,33 @@
             system = "x86_64-linux";
             pkgs = import nixpkgs { inherit system; };
         in {
-            nixosModules.default = { config, lib, pkgs, ... }: {
-                imports = [ ./nix/module.nix ];
+            nixosModules.default = { config, lib, pkgs, ... }: let
+                cfg = config.programs.displayMapper;
+                system2 = pkgs.stdenv.hostPlatform.system;
+            in {
+                options.programs.displayMapper = {
+                    enable = lib.mkEnableOption "DisplayMapper";
+
+                    enableControl = lib.mkOption {
+                        type = lib.types.bool;
+                        default = true;
+                        description = "Install DisplayMapper Control.";
+                    };
+                };
+
+                config = lib.mkIf cfg.enable {
+                    environment.systemPackages =
+                        [
+                            self.packages.${system}.displayMapper-core
+                        ]
+                        ++ lib.optionals cfg.enableControl [
+                            self.packages.${system}.displayMapper-control
+                        ];
+                };
             };
 
             hyprland = hyprland;
-            
+
             packages.${system} = {
                 inherit (core.packages.${system})
                     default;
