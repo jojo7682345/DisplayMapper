@@ -26,9 +26,10 @@ func clean(){
 }
 
 func generateWaylanProtocols(){
-    makeDir("build/generated");
+    makeDirs("build");
+    makeDirs("build/generated");
     var protocol_dir = command "pkg-config --variable=pkgdatadir wayland-protocols";
-
+    println(protocol_dir);
     var xmls = [
         "/stable/xdg-shell/xdg-shell.xml",
         "/stable/viewporter/viewporter.xml",
@@ -46,10 +47,10 @@ func generateWaylanProtocols(){
         var file = protocol_dir + xml;
         var output = "build'/generated/" + names[index] + ".h";
         var source = "build'/generated/" + names[index] + ".c";
-        if(requiresRelink(source, [], file)){
+        //if(requiresRelink(source, [], file)){
             command "wayland-scanner client-header \"$file\" $output";
             command "wayland-scanner private-code \"$file\" $source";
-        }
+        //}
     }
 }
 
@@ -91,9 +92,10 @@ func buildCUI(){
     sources += srcDir + "platform/cui_app_wayland.c";
     sources += srcDir + "render/cui_render_sw.c";
     sources += srcDir + "render/cui_render_gl.c";
-    sources += filter(FILTER_TYPE_ENDS_WITH, [".c"], files in "build/generated");
+    var protocolSources = files in "build/generated";
+    sources += filter(FILTER_TYPE_ENDS_WITH, [".c"], protocolSources);
 
-    var objects = recompile(sources, "build", libflags, includes, []);
+    var objects = recompile(sources, "build", libflags, includes, [PROJECT_NAME + ".project"]);
     if(requiresRelink("build/" + "libCUI.a", objects, [])){ 
         makeDir("bin");
         

@@ -1,3 +1,9 @@
 [submodule "editor/3rd-party/CUI"]
 	path = editor/3rd-party/CUI
 	url = https://github.com/yappologistic/CUI.git
+[submodule "control/control/3rd-party/CUI"]
+	path = control/control/3rd-party/CUI
+	url = https://github.com/yappologistic/CUI.git
+[submodule "control/3rd-party/CUI"]
+	path = control/3rd-party/CUI
+	url = https://github.com/yappologistic/CUI.git

@@ -65,7 +65,7 @@ func buildShaders(){
 
 func main(){
 
-    buildShaders();
+    
     var libflags=[
         "-ggdb",
         //"-O0",
@@ -92,13 +92,41 @@ func main(){
         "src"
     ];
 
-    var objects = recompile(getSourceFiles(srcDir), "build", libflags, includes, additionalDependencies + ["bin/" + PROJECT_NAME ]);
-    if(requiresRelink("bin/" + PROJECT_NAME, objects, additionalDependencies)){ 
+    println("=== Starting application build ===");
+
+    buildShaders();
+
+    println("=== Collecting source files ===");
+    var sources = getSourceFiles(["src"]);
+    println(sources);
+
+    println("=== Recompiling objects ===");
+    var objects = recompile(
+        sources,
+        "build",
+        libflags,
+        includes,
+        additionalDependencies + ["bin/" + PROJECT_NAME]
+    );
+    println("Objects:");
+    println(objects);
+
+    println("=== Checking relink ===");
+    var relink = requiresRelink(
+        "bin/" + PROJECT_NAME,
+        objects,
+        additionalDependencies
+    );
+    println("Requires relink: " + relink);
+
+    if(relink){
+        println("=== Linking executable ===");
         makeDir("bin");
-        
         linkExecutable(objects, "bin", PROJECT_NAME, libflags, libDirs, libs);
     }
-    println("complation of testbed complete");
+
+    println("=== Application build finished ===");
+
  
 }
 

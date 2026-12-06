@@ -24,16 +24,32 @@
         ]
       },
       "locked": {
-        "lastModified": 1787722977,
-        "narHash": "sha256-tkY3vICtQNOSkqB9j1+5ZuAsD0CbhDRAaTyak9K9Rp8=",
+        "lastModified": 1796518966,
+        "narHash": "sha256-uz699wlJ0syY6fiYlNJFX6dChNhWHB+UuO9SIXT9n0I=",
         "owner": "jojo7682345",
         "repo": "avBuilder",
-        "rev": "d00c93b582ad2b03024953f2bdb7a997b11936a3",
+        "rev": "c662e3ad602553928f7be9ea6514b2f257bcb2b0",
         "type": "github"
       },
       "original": {
         "owner": "jojo7682345",
         "repo": "avBuilder",
+        "type": "github"
+      }
+    },
+    "cui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796330585,
+        "narHash": "sha256-jcvh6Da42/lYwtfe14IJcfjV4t1GOA0quesWvpQM60A=",
+        "owner": "yappologistic",
+        "repo": "CUI",
+        "rev": "0b8113f89134d5fc6771d4e97c1be76959261a81",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yappologistic",
+        "repo": "CUI",
         "type": "github"
       }
     },
@@ -56,6 +72,7 @@
     "root": {
       "inputs": {
         "avbuilder": "avbuilder",
+        "cui": "cui",
         "nixpkgs": "nixpkgs"
       }
     }

@@ -69,16 +69,16 @@
       "inputs": {
         "avUtils": "avUtils",
         "nixpkgs": [
-          "core",
+          "control",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1787722977,
-        "narHash": "sha256-tkY3vICtQNOSkqB9j1+5ZuAsD0CbhDRAaTyak9K9Rp8=",
+        "lastModified": 1796518966,
+        "narHash": "sha256-uz699wlJ0syY6fiYlNJFX6dChNhWHB+UuO9SIXT9n0I=",
         "owner": "jojo7682345",
         "repo": "avBuilder",
-        "rev": "d00c93b582ad2b03024953f2bdb7a997b11936a3",
+        "rev": "c662e3ad602553928f7be9ea6514b2f257bcb2b0",
         "type": "github"
       },
       "original": {
@@ -91,16 +91,16 @@
       "inputs": {
         "avUtils": "avUtils_2",
         "nixpkgs": [
-          "editor",
+          "core",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1787722977,
-        "narHash": "sha256-tkY3vICtQNOSkqB9j1+5ZuAsD0CbhDRAaTyak9K9Rp8=",
+        "lastModified": 1796518966,
+        "narHash": "sha256-uz699wlJ0syY6fiYlNJFX6dChNhWHB+UuO9SIXT9n0I=",
         "owner": "jojo7682345",
         "repo": "avBuilder",
-        "rev": "d00c93b582ad2b03024953f2bdb7a997b11936a3",
+        "rev": "c662e3ad602553928f7be9ea6514b2f257bcb2b0",
         "type": "github"
       },
       "original": {
@@ -109,9 +109,27 @@
         "type": "github"
       }
     },
-    "core": {
+    "control": {
       "inputs": {
         "avbuilder": "avbuilder",
+        "cui": "cui",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./control",
+        "type": "path"
+      },
+      "original": {
+        "path": "./control",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "core": {
+      "inputs": {
+        "avbuilder": "avbuilder_2",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -126,22 +144,21 @@
       },
       "parent": []
     },
-    "editor": {
-      "inputs": {
-        "avbuilder": "avbuilder_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
+    "cui": {
+      "flake": false,
       "locked": {
-        "path": "./editor",
-        "type": "path"
+        "lastModified": 1796330585,
+        "narHash": "sha256-jcvh6Da42/lYwtfe14IJcfjV4t1GOA0quesWvpQM60A=",
+        "owner": "yappologistic",
+        "repo": "CUI",
+        "rev": "0b8113f89134d5fc6771d4e97c1be76959261a81",
+        "type": "github"
       },
       "original": {
-        "path": "./editor",
-        "type": "path"
-      },
-      "parent": []
+        "owner": "yappologistic",
+        "repo": "CUI",
+        "type": "github"
+      }
     },
     "flake-compat": {
       "flake": false,
@@ -479,11 +496,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794537146,
-        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -517,8 +534,8 @@
     },
     "root": {
       "inputs": {
+        "control": "control",
         "core": "core",
-        "editor": "editor",
         "hyprland": "hyprland",
         "nixpkgs": "nixpkgs"
       }

@@ -24,11 +24,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787722977,
-        "narHash": "sha256-tkY3vICtQNOSkqB9j1+5ZuAsD0CbhDRAaTyak9K9Rp8=",
+        "lastModified": 1796518966,
+        "narHash": "sha256-uz699wlJ0syY6fiYlNJFX6dChNhWHB+UuO9SIXT9n0I=",
         "owner": "jojo7682345",
         "repo": "avBuilder",
-        "rev": "d00c93b582ad2b03024953f2bdb7a997b11936a3",
+        "rev": "c662e3ad602553928f7be9ea6514b2f257bcb2b0",
         "type": "github"
       },
       "original": {

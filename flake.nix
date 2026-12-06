@@ -1,4 +1,3 @@
-
 {
     description = "DisplayMapper projection mapping software";
 
@@ -10,8 +9,8 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
-        editor = {
-            url = "path:./editor";
+        control = {
+            url = "path:./control";
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
@@ -21,9 +20,10 @@
         };
     };
 
-    outputs = { self, nixpkgs, core, editor, hyprland, ... }:
+    outputs = { self, nixpkgs, core, control, hyprland, ... }:
         let
             system = "x86_64-linux";
+            pkgs = import nixpkgs { inherit system; };
         in {
             packages.${system} = {
                 inherit (core.packages.${system})
@@ -32,19 +32,19 @@
                 displayMapper-core =
                     core.packages.${system}.default;
 
-                displayMapper-editor =
-                    editor.packages.${system}.default;
+                displayMapper-control =
+                    control.packages.${system}.default;
 
                 hyprland-displayMapper =
                     hyprland.packages.${system}.default;
             };
 
-            devShells.${system}.default =
-                nixpkgs.legacyPackages.${system}.mkShell {
-                    inputsFrom = [
-                        core.devShells.${system}.default
-                        editor.devShells.${system}.default
-                    ];
-                };
+            devShells.${system}.default = pkgs.mkShell {
+                inputsFrom = [
+                    core.devShells.${system}.default
+                    control.devShells.${system}.default
+                    hyprland.devShells.${system}.default
+                ];
+            };
         };
 }
