@@ -82,6 +82,7 @@
                     mkdir -p $out/bin
                     install -m755 bin/displayMapper-control $out/bin/displayMapper-control
 
+					mkdir -p "$out/share/applications"
 					cat > $out/share/applications/displayMapper-control.desktop <<EOF
 [Desktop Entry]
 Name=DisplayMapper Control
@@ -91,7 +92,7 @@ Terminal=false
 Type=Application
 Categories=Settings;HardwareSettings;
 EOF
-'';
+
 
                     runHook postInstall
                 '';
