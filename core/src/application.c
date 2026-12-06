@@ -404,7 +404,7 @@ static void applyCalibrationCommand(
     else if(sscanf(command, "z %f", &a) == 1) {
         if(isfinite(a) && a > 0.0f)
             config->z = a;
-    }else if(sscanf(command, "quit") == 1){
+    }else if(sscanf(command, "quit") == 0){
         config->running = false;
     }
 }

@@ -133,7 +133,27 @@ static void sendValue(
     sendCalibrationCommand(command, status, statusSize);
 }
 
+static void sendQuit(
+    char *status,
+    size_t statusSize
+) {
+    char command[128];
+
+    snprintf(command, sizeof(command), "quit");
+
+    sendCalibrationCommand(command, status, statusSize);
+}
+
+
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+
 int main(void) {
+
+    system("systemctl --user start displayMapper-core.service");
+
     cui_app *app = cui_app_create(&(cui_app_desc){
         .title = "Display Mapper Calibration",
         .width = 560,
@@ -242,7 +262,18 @@ int main(void) {
                 sendValue("z", config.z, status, sizeof(status));
             }
 
+            cui_separator(ui);
+
+            if(cui_button(ui, "Stop")){
+                sendQuit(status, sizeof(status));
+            }
+
             cui_secondary(ui, status);
+
+            
+
+            
+
         }
     }
 

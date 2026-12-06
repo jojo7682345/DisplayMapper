@@ -23,7 +23,9 @@
             nixosModules.default = { config, lib, pkgs, ... }: let
                 cfg = config.programs.displayMapper;
                 system2 = pkgs.stdenv.hostPlatform.system;
+                core = self.packages.${system2}.displayMapper-core;
             in {
+
                 options.programs.displayMapper = {
                     enable = lib.mkEnableOption "DisplayMapper";
 
@@ -42,6 +44,13 @@
                         ++ lib.optionals cfg.enableControl [
                             self.packages.${system}.displayMapper-control
                         ];
+
+                    systemd.user.services.displayMapper-core = {
+                        description = "DisplayMapper Core";
+                        serviceConfig = {
+                            ExecStart = "${core}/bin/displayMapper";
+                        };
+                    };
                 };
             };
 
