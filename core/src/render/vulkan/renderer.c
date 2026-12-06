@@ -49,7 +49,7 @@ bool8 rendererStartup(uint64* memoryRequirement, void* statePtr, void* configPtr
 	instanceInfo.applicationVersion = toVkVersion(config->appVersion);
 	instanceInfo.engineName = config->engineName;
 	instanceInfo.engineVersion = toVkVersion(config->engineVersion);
-	instanceInfo.enableValidation = true;
+	instanceInfo.enableValidation = config->enableValidation;
 	const char** extensions = darrayCreate(const char*);
 
 	const char* instanceExtensions[] = {
