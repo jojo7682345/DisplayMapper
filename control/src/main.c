@@ -152,7 +152,8 @@ static void sendQuit(
 
 int main(void) {
 
-    system("systemctl --user start displayMapper-core.service");
+    int a = system("systemctl --user start displayMapper-core.service");
+    (void)a;
 
     cui_app *app = cui_app_create(&(cui_app_desc){
         .title = "Display Mapper Calibration",
