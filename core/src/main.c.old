@@ -1,0 +1,361 @@
+
+#define _POSIX_C_SOURCE 200809L
+
+#include <wayland-client.h>
+
+#include "drm-lease-v1-client-protocol.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+typedef struct App App;
+typedef struct LeaseDevice LeaseDevice;
+typedef struct LeaseConnector LeaseConnector;
+
+struct LeaseConnector {
+    LeaseConnector *next;
+
+    struct wp_drm_lease_connector_v1 *proxy;
+
+    char *name;
+    char *description;
+    uint32_t connectorId;
+
+    int hasName;
+    int hasDescription;
+    int hasConnectorId;
+};
+
+struct LeaseDevice {
+    LeaseDevice *next;
+
+    App *app;
+    struct wp_drm_lease_device_v1 *proxy;
+
+    LeaseConnector *connectors;
+    int hasDrmFd;
+    int receivedDone;
+};
+
+struct App {
+    struct wl_display *display;
+    struct wl_registry *registry;
+
+    LeaseDevice *devices;
+
+    int failed;
+};
+
+static void connectorName(
+    void *data,
+    struct wp_drm_lease_connector_v1 *proxy,
+    const char *name
+) {
+    (void)proxy;
+
+    LeaseConnector *connector = data;
+
+    free(connector->name);
+    connector->name = strdup(name);
+    connector->hasName = connector->name != NULL;
+}
+
+static void connectorDescription(
+    void *data,
+    struct wp_drm_lease_connector_v1 *proxy,
+    const char *description
+) {
+    (void)proxy;
+
+    LeaseConnector *connector = data;
+
+    free(connector->description);
+    connector->description = strdup(description);
+    connector->hasDescription = connector->description != NULL;
+}
+
+static void connectorId(
+    void *data,
+    struct wp_drm_lease_connector_v1 *proxy,
+    uint32_t id
+) {
+    (void)proxy;
+
+    LeaseConnector *connector = data;
+
+    connector->connectorId = id;
+    connector->hasConnectorId = 1;
+}
+
+static void connectorDone(
+    void *data,
+    struct wp_drm_lease_connector_v1 *proxy
+) {
+    (void)data;
+    (void)proxy;
+}
+
+static void connectorWithdrawn(
+    void *data,
+    struct wp_drm_lease_connector_v1 *proxy
+) {
+    (void)data;
+    (void)proxy;
+
+    avError("A DRM connector was withdrawn.");
+}
+
+static const struct wp_drm_lease_connector_v1_listener connectorListener = {
+    .name = connectorName,
+    .description = connectorDescription,
+    .connector_id = connectorId,
+    .done = connectorDone,
+    .withdrawn = connectorWithdrawn,
+};
+
+static void deviceDrmFd(
+    void *data,
+    struct wp_drm_lease_device_v1 *proxy,
+    int32_t fd
+) {
+    (void)proxy;
+
+    LeaseDevice *device = data;
+
+    device->hasDrmFd = 1;
+
+    avError("DRM lease device FD received.");
+    close(fd);
+}
+
+static void deviceConnector(
+    void *data,
+    struct wp_drm_lease_device_v1 *proxy,
+    struct wp_drm_lease_connector_v1 *connectorProxy
+) {
+    (void)proxy;
+
+    LeaseDevice *device = data;
+
+    LeaseConnector *connector = calloc(1, sizeof(*connector));
+    if (!connector) {
+        wp_drm_lease_connector_v1_destroy(connectorProxy);
+        device->app->failed = 1;
+        return;
+    }
+
+    connector->proxy = connectorProxy;
+    connector->next = device->connectors;
+    device->connectors = connector;
+
+    wp_drm_lease_connector_v1_add_listener(
+        connectorProxy,
+        &connectorListener,
+        connector
+    );
+}
+
+static void deviceDone(
+    void *data,
+    struct wp_drm_lease_device_v1 *proxy
+) {
+    (void)proxy;
+
+    LeaseDevice *device = data;
+    device->receivedDone = 1;
+}
+
+static void deviceReleased(
+    void *data,
+    struct wp_drm_lease_device_v1 *proxy
+) {
+    (void)data;
+    (void)proxy;
+}
+
+static const struct wp_drm_lease_device_v1_listener deviceListener = {
+    .drm_fd = deviceDrmFd,
+    .connector = deviceConnector,
+    .done = deviceDone,
+    .released = deviceReleased,
+};
+
+static void registryGlobal(
+    void *data,
+    struct wl_registry *registry,
+    uint32_t name,
+    const char *interface,
+    uint32_t version
+) {
+    App *app = data;
+
+    if (strcmp(interface, wp_drm_lease_device_v1_interface.name) != 0) {
+        return;
+    }
+
+    if (version < 1) {
+        return;
+    }
+
+    LeaseDevice *device = calloc(1, sizeof(*device));
+    if (!device) {
+        app->failed = 1;
+        return;
+    }
+
+    device->app = app;
+
+    device->proxy = wl_registry_bind(
+        registry,
+        name,
+        &wp_drm_lease_device_v1_interface,
+        1
+    );
+
+    if (!device->proxy) {
+        free(device);
+        app->failed = 1;
+        return;
+    }
+
+    wp_drm_lease_device_v1_add_listener(
+        device->proxy,
+        &deviceListener,
+        device
+    );
+
+    device->next = app->devices;
+    app->devices = device;
+}
+
+static void registryGlobalRemove(
+    void *data,
+    struct wl_registry *registry,
+    uint32_t name
+) {
+    (void)data;
+    (void)registry;
+    (void)name;
+}
+
+static const struct wl_registry_listener registryListener = {
+    .global = registryGlobal,
+    .global_remove = registryGlobalRemove,
+};
+
+static void printResults(const App *app) {
+    unsigned int deviceIndex = 0;
+
+    for (const LeaseDevice *device = app->devices;
+         device;
+         device = device->next) {
+
+        avError("\nDRM lease device %u:", deviceIndex++);
+
+        if (!device->hasDrmFd) {
+            avError("  No DRM FD received.");
+        }
+
+        if (!device->connectors) {
+            avError("  No leaseable connectors.");
+            continue;
+        }
+
+        for (const LeaseConnector *connector = device->connectors;
+             connector;
+             connector = connector->next) {
+
+            printf("  Connector: %s\n",
+                connector->name ? connector->name : "(unknown)");
+
+            printf("    Description: %s\n",
+                connector->description
+                    ? connector->description
+                    : "(unknown)");
+
+            if (connector->hasConnectorId) {
+                avError("    DRM ID: %u", connector->connectorId);
+            }
+        }
+    }
+
+    if (deviceIndex == 0) {
+        avError("Hyprland did not advertise the DRM lease protocol.");
+    }
+}
+
+static void cleanup(App *app) {
+    LeaseDevice *device = app->devices;
+
+    while (device) {
+        LeaseDevice *nextDevice = device->next;
+
+        LeaseConnector *connector = device->connectors;
+
+        while (connector) {
+            LeaseConnector *nextConnector = connector->next;
+
+            wp_drm_lease_connector_v1_destroy(connector->proxy);
+
+            free(connector->name);
+            free(connector->description);
+            free(connector);
+
+            connector = nextConnector;
+        }
+
+        wp_drm_lease_device_v1_destroy(device->proxy);
+        free(device);
+
+        device = nextDevice;
+    }
+
+    if (app->registry) {
+        wl_registry_destroy(app->registry);
+    }
+
+    if (app->display) {
+        wl_display_disconnect(app->display);
+    }
+}
+
+int main(void) {
+    App app = {0};
+
+    app.display = wl_display_connect(NULL);
+    if (!app.display) {
+        avError("Failed to connect to Wayland display.");
+        return EXIT_FAILURE;
+    }
+
+    app.registry = wl_display_get_registry(app.display);
+    if (!app.registry) {
+        avError("Failed to obtain Wayland registry.");
+        cleanup(&app);
+        return EXIT_FAILURE;
+    }
+
+    wl_registry_add_listener(
+        app.registry,
+        &registryListener,
+        &app
+    );
+
+    /* Discover globals and bind DRM lease devices. */
+    if (wl_display_roundtrip(app.display) < 0 ||
+        wl_display_roundtrip(app.display) < 0) {
+        avError("Wayland communication failed.");
+        cleanup(&app);
+        return EXIT_FAILURE;
+    }
+
+    printResults(&app);
+
+    int result = app.failed ? EXIT_FAILURE : EXIT_SUCCESS;
+
+    cleanup(&app);
+    return result;
+}

@@ -1,0 +1,65 @@
+{
+  "nodes": {
+    "avUtils": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1779633076,
+        "narHash": "sha256-gOkHqLFan61vE0Zlpi9uA9UIvTZM7JAzgSADZahZAXA=",
+        "owner": "jojo7682345",
+        "repo": "avUtils",
+        "rev": "d56a13091bcb6a8c38d6e91f11a110663988bf89",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jojo7682345",
+        "repo": "avUtils",
+        "type": "github"
+      }
+    },
+    "avbuilder": {
+      "inputs": {
+        "avUtils": "avUtils",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787722977,
+        "narHash": "sha256-tkY3vICtQNOSkqB9j1+5ZuAsD0CbhDRAaTyak9K9Rp8=",
+        "owner": "jojo7682345",
+        "repo": "avBuilder",
+        "rev": "d00c93b582ad2b03024953f2bdb7a997b11936a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jojo7682345",
+        "repo": "avBuilder",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1794537146,
+        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "avbuilder": "avbuilder",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

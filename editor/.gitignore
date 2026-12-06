@@ -1,0 +1,5 @@
+.cache/
+.direnv/
+build/
+bin/
+compile_commands.json

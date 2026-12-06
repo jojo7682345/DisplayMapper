@@ -1,0 +1,104 @@
+#!/usr/bin/env avBuilder
+var compiler = "gcc";
+var linker = "gcc";
+
+import global "std/c/stdc.project" {
+    buildExecutable as build;
+    recompile;
+    getSourceFiles;
+    requiresRelink;
+    linkExecutable;
+    requiresRecompile;
+}
+
+import global "std/project/import.project" {
+    runFunctionFromProject;
+}
+
+var additionalDependencies = [
+    "./" + PROJECT_NAME + ".project",
+];
+
+func clean(){
+    deleteDir("build");
+    deleteDir("bin");
+}
+
+func buildShader(output, shaders){
+
+    var dependencyFile = output + ".d";
+    var dependencies = parseDependencies(dependencyFile, [output, dependencyFile]);
+    var retcode = 0;
+    if(requiresRelink(output, dependencies, additionalDependencies)){
+        println(command[retcode] "./tools/shaderEmbed/bin/shaderEmbed -O2 -MD -o $output $shaders");
+    }
+    if(retcode==0){
+        return 1;
+    }
+    return 0;
+}
+
+func buildShaders(){
+    runFunctionFromProject("./tools/shaderEmbed/shaderEmbed.project", "shaderEmbed");
+
+    var outputDir = "shaders/include/";
+    makeDir(outputDir);
+    var shaders = directories in "shaders/src";
+    var ret = 1;
+    foreach shader from shaders{
+        var shaderName = "shaders/include/" + fileName(shader) + ".h";
+        println(shaderName);
+        var shaderFiles = filter(FILTER_TYPE_ENDS_WITH, [".frag", ".vert", ".comp"], files in shader);
+        if(!shaderFiles){
+            println("Shader directory " + shader + " is empty");
+            continue;
+        }
+        if(buildShader(shaderName, shaderFiles)){
+            println("Build " + shaderName + " sucessully");
+        }else{
+            println("Build " + shaderName + " failed");
+            ret = 0;
+        }
+    }
+    return ret;
+}
+
+func main(){
+
+    buildShaders();
+    var libflags=[
+        "-ggdb",
+        //"-O0",
+        "-MMD",
+        "-DAV_DEBUG_ALLOC",
+        //"-fsanitize=address,undefined",
+    ];
+    var includes=[
+        "src",
+        "include",
+        "shaders/include",
+    ];
+
+    var libDirs=[
+    ];
+    var libs=[
+        "avUtils",
+        "m",
+        "wayland-client",
+        "drm",
+        "vulkan"
+    ];
+    var srcDir = [
+        "src"
+    ];
+
+    var objects = recompile(getSourceFiles(srcDir), "build", libflags, includes, additionalDependencies + ["bin/" + PROJECT_NAME ]);
+    if(requiresRelink("bin/" + PROJECT_NAME, objects, additionalDependencies)){ 
+        makeDir("bin");
+        
+        linkExecutable(objects, "bin", PROJECT_NAME, libflags, libDirs, libs);
+    }
+    println("complation of testbed complete");
+ 
+}
+
