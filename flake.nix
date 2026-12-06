@@ -13,14 +13,9 @@
             url = "path:./control";
             inputs.nixpkgs.follows = "nixpkgs";
         };
-
-        hyprland = {
-            url = "github:jojo7682345/Hyprland";
-            inputs.nixpkgs.follows = "nixpkgs";
-        };
     };
 
-    outputs = { self, nixpkgs, core, control, hyprland, ... }:
+    outputs = { self, nixpkgs, core, control, ... }:
         let
             system = "x86_64-linux";
             pkgs = import nixpkgs { inherit system; };
@@ -50,8 +45,6 @@
                 };
             };
 
-            hyprland = hyprland;
-
             packages.${system} = {
                 inherit (core.packages.${system})
                     default;
@@ -62,15 +55,12 @@
                 displayMapper-control =
                     control.packages.${system}.default;
 
-                hyprland-displayMapper =
-                    hyprland.packages.${system}.default;
             };
 
             devShells.${system}.default = pkgs.mkShell {
                 inputsFrom = [
                     core.devShells.${system}.default
                     control.devShells.${system}.default
-                    hyprland.devShells.${system}.default
                 ];
             };
         };
