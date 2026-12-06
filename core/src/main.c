@@ -163,7 +163,7 @@ int runProgram(){
         .appVersion = {.major = 0, .minor = 1, .patch = 0},
         .engineName = "displayMapper",
         .engineVersion = {.major = 0, .minor = 1, .patch = 0},
-        .enableValidation = true,
+        .enableValidation = false,
         .framesInFlight = 2,
         .output = output,
         .capture = capture,

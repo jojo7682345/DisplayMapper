@@ -82,6 +82,17 @@
                     mkdir -p $out/bin
                     install -m755 bin/displayMapper-control $out/bin/displayMapper-control
 
+					cat > $out/share/applications/displayMapper-control.desktop <<EOF
+[Desktop Entry]
+Name=DisplayMapper Control
+Comment=Configure DisplayMapper projection settings
+Exec=$out/bin/displayMapper-control
+Terminal=false
+Type=Application
+Categories=Settings;HardwareSettings;
+EOF
+'';
+
                     runHook postInstall
                 '';
             };
