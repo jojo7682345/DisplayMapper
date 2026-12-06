@@ -29,6 +29,8 @@
                 imports = [ ./nix/module.nix ];
             };
 
+            homeManagerModules.hyprland = hyprland.homeManagerModules.default;
+            
             packages.${system} = {
                 inherit (core.packages.${system})
                     default;
